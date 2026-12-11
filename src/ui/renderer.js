@@ -1,0 +1,132 @@
+const primary = document.getElementById('primary-action');
+const primaryLabel = document.getElementById('primary-label');
+const statusIcon = document.getElementById('status-icon');
+const statusTitle = document.getElementById('status-title');
+const statusDetail = document.getElementById('status-detail');
+const helper = document.getElementById('helper');
+const errorBox = document.getElementById('error');
+const refreshButton = document.getElementById('refresh');
+const progressWrap = document.getElementById('progress-wrap');
+const progressBar = document.getElementById('progress-bar');
+
+let currentAction = null;
+let busy = false;
+
+function setBusy(value, label = 'PATIENTEZ') {
+  busy = value;
+  primary.disabled = value;
+  if (value) primaryLabel.textContent = label;
+  if (!value) {
+    progressWrap.hidden = true;
+    progressBar.style.width = '0%';
+  }
+}
+
+function render(state) {
+  const {
+    config,
+    runtimeReady,
+    accountReady,
+    installedPackVersion,
+    gameReady,
+    packAvailable,
+    launcherUpdate,
+    releaseOnline,
+    manifestError,
+  } = state;
+  document.getElementById('game-version').textContent = config.minecraftVersion;
+  document.getElementById('loader-version').textContent = config.loaderName;
+  document.getElementById('pack-version').textContent = config.packVersion;
+  document.getElementById('server-address').textContent = config.serverAddress;
+  document.getElementById('launcher-version').textContent = `Launcher ${config.appVersion}`;
+  errorBox.textContent = '';
+
+  if (launcherUpdate?.available) {
+    currentAction = 'update-app';
+    statusIcon.textContent = '↑';
+    statusTitle.textContent = 'Mise à jour du launcher';
+    statusDetail.textContent = `Version ${launcherUpdate.version} disponible`;
+    primaryLabel.textContent = 'METTRE À JOUR';
+    helper.textContent = "Le launcher télécharge et installe lui-même sa nouvelle version.";
+  } else if (!packAvailable) {
+    currentAction = 'refresh';
+    statusIcon.textContent = '!';
+    statusTitle.textContent = 'Distribution indisponible';
+    statusDetail.textContent = 'Le pack local manque et Internet ne répond pas.';
+    primaryLabel.textContent = 'RÉESSAYER';
+    helper.textContent = manifestError || 'Vérifiez votre connexion Internet.';
+  } else if (!runtimeReady || !gameReady) {
+    currentAction = 'setup-game';
+    statusIcon.textContent = '↓';
+    statusTitle.textContent = installedPackVersion ? 'Mise à jour du royaume' : 'Première installation';
+    statusDetail.textContent = `Pack requis : ${config.packVersion} · installation entièrement automatique`;
+    primaryLabel.textContent = installedPackVersion ? 'METTRE À JOUR' : 'INSTALLER ET CONTINUER';
+    helper.textContent = 'Minecraft, Java, NeoForge, les mods, textures et shaders seront préparés automatiquement.';
+  } else if (!accountReady) {
+    currentAction = 'connect-account';
+    statusIcon.textContent = '1';
+    statusTitle.textContent = 'Connexion Microsoft unique';
+    statusDetail.textContent = 'Cette étape ne sera demandée qu’à la première utilisation.';
+    primaryLabel.textContent = 'CONNECTER MON COMPTE';
+    helper.textContent = 'Utilisez le compte Microsoft qui possède Minecraft Java, puis fermez la fenêtre de connexion.';
+  } else {
+    currentAction = 'play';
+    statusIcon.textContent = '✓';
+    statusTitle.textContent = 'Votre royaume est prêt';
+    statusDetail.textContent = `Pack ${config.packVersion} synchronisé · connexion directe au serveur`;
+    primaryLabel.textContent = 'JOUER MAINTENANT';
+    helper.textContent = releaseOnline
+      ? 'Un clic : vérification, mise à jour et lancement direct de Chroniques RP.'
+      : `Mode hors ligne disponible${manifestError ? ` · ${manifestError}` : ''}`;
+  }
+  primary.disabled = busy || !currentAction;
+}
+
+function renderProgress(progress) {
+  progressWrap.hidden = false;
+  const percent = Number.isFinite(progress.percent) ? progress.percent : 5;
+  progressBar.style.width = `${Math.max(3, Math.min(100, percent))}%`;
+  const labels = {
+    launcher: 'MISE À JOUR DU LAUNCHER',
+    runtime: 'INSTALLATION DU MOTEUR DE JEU',
+    pack: 'SYNCHRONISATION DU MODPACK',
+  };
+  const label = labels[progress.kind] || 'PRÉPARATION';
+  primaryLabel.textContent = `${label} · ${Math.round(percent)}%`;
+  if (progress.detail) helper.textContent = progress.detail;
+}
+
+async function refresh() {
+  try {
+    render(await window.chroniquesLauncher.refresh());
+  } catch (error) {
+    errorBox.textContent = error.message;
+  }
+}
+
+primary.addEventListener('click', async () => {
+  if (!currentAction || busy) return;
+  errorBox.textContent = '';
+  setBusy(true, currentAction === 'play' ? 'OUVERTURE DU ROYAUME…' : 'PRÉPARATION…');
+  try {
+    let result;
+    if (currentAction === 'setup-game') result = await window.chroniquesLauncher.setupGame();
+    if (currentAction === 'connect-account') result = await window.chroniquesLauncher.connectAccount();
+    if (currentAction === 'update-app') result = await window.chroniquesLauncher.updateApp();
+    if (currentAction === 'play') result = await window.chroniquesLauncher.play();
+    if (currentAction === 'refresh') result = { ok: true };
+    if (result && !result.ok) throw new Error(result.error);
+  } catch (error) {
+    errorBox.textContent = error.message;
+  } finally {
+    setBusy(false);
+    await refresh();
+  }
+});
+
+refreshButton.addEventListener('click', refresh);
+window.chroniquesLauncher.onState(render);
+window.chroniquesLauncher.onProgress(renderProgress);
+window.chroniquesLauncher.getState().then(render).catch((error) => {
+  errorBox.textContent = error.message;
+});

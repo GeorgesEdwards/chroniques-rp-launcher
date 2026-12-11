@@ -1,0 +1,152 @@
+name: Publication Windows securisee
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de publication (exemple : v2.0.1)"
+        required: true
+        type: string
+      title:
+        description: "Titre affiche sur la publication"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-sign-verify-publish:
+    name: Construire, signer, verifier et publier
+    runs-on: windows-2025
+    environment: production-signing
+
+    steps:
+      - name: Recuperer les sources
+        uses: actions/checkout@v5
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dependances verrouillees
+        run: npm ci
+
+      - name: Controler les dependances de production
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Executer les tests
+        run: npm test
+
+      - name: Verifier le tag et la version
+        shell: pwsh
+        run: |
+          $package = Get-Content -Raw package.json | ConvertFrom-Json
+          if ("v$($package.version)" -ne "${{ inputs.tag }}") {
+            throw "Le tag ${{ inputs.tag }} ne correspond pas a package.json v$($package.version)."
+          }
+
+      - name: Construire l application non empaquetee
+        run: npm run dist:unpacked
+
+      - name: Se connecter a Azure avec OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Signer l executable principal
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_ARTIFACT_SIGNING_PROFILE }}
+          files: ${{ github.workspace }}\dist\win-unpacked\Chroniques RP.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: Chroniques RP Launcher
+          description-url: https://georgesedwards.github.io/chroniques-rp-launcher/
+
+      - name: Verifier la signature de l application
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature -LiteralPath 'dist\win-unpacked\Chroniques RP.exe'
+          if ($signature.Status -ne 'Valid') {
+            throw "Signature de l application invalide : $($signature.Status)"
+          }
+
+      - name: Creer l installateur a partir de l application signee
+        run: npm run dist:signed-installer
+
+      - name: Localiser l installateur
+        shell: pwsh
+        run: |
+          $package = Get-Content -Raw package.json | ConvertFrom-Json
+          $packName = node -e "process.stdout.write(require('./src/config').packFileName)"
+          $installer = Join-Path $env:GITHUB_WORKSPACE "dist\Chroniques-RP-Launcher-Setup-$($package.version).exe"
+          $pack = Join-Path $env:GITHUB_WORKSPACE ("assets\" + $packName)
+          if (-not (Test-Path -LiteralPath $installer)) {
+            throw "Installateur attendu introuvable : $installer"
+          }
+          "INSTALLER_PATH=$installer" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "INSTALLER_BLOCKMAP=$installer.blockmap" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PACK_PATH=$pack" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Signer l installateur
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_ARTIFACT_SIGNING_PROFILE }}
+          files: ${{ env.INSTALLER_PATH }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: Chroniques RP Launcher
+          description-url: https://georgesedwards.github.io/chroniques-rp-launcher/
+
+      - name: Creer le manifeste de mise a jour
+        shell: pwsh
+        env:
+          CHRONIQUES_RELEASE_BASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}
+        run: npm run release:manifest
+
+      - name: Creer les empreintes SHA-256
+        run: npm run release:checksums
+
+      - name: Verifier signature et integrite
+        run: npm run release:verify
+
+      - name: Creer la nomenclature logicielle
+        shell: pwsh
+        run: npm sbom --sbom-format cyclonedx | Out-File -Encoding utf8 dist\sbom.cdx.json
+
+      - name: Attester la provenance des fichiers
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: |
+            ${{ env.INSTALLER_PATH }}
+            ${{ env.PACK_PATH }}
+            dist/channel.json
+            dist/SHA256SUMS.txt
+
+      - name: Publier seulement apres tous les controles
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.title }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            ${{ env.INSTALLER_PATH }}
+            ${{ env.INSTALLER_BLOCKMAP }}
+            ${{ env.PACK_PATH }}
+            dist/channel.json
+            dist/SHA256SUMS.txt
+            dist/sbom.cdx.json

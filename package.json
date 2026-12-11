@@ -1,0 +1,65 @@
+{
+  "name": "chroniques-rp-launcher",
+  "version": "2.0.0",
+  "description": "Launcher officiel du serveur Minecraft Chroniques RP",
+  "main": "src/main.js",
+  "author": "Chroniques RP",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win nsis",
+    "dist:unpacked": "electron-builder --win dir",
+    "dist:signed-installer": "electron-builder --win nsis --prepackaged dist/win-unpacked",
+    "dist:portable": "electron-builder --win portable",
+    "release:manifest": "node scripts/create-release-manifest.js",
+    "release:checksums": "node scripts/create-checksums.js",
+    "release:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RequireSignature"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "fr.chroniquesrp.launcher",
+    "productName": "Chroniques RP",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/Chroniques-RP-0.9.1.mrpack",
+        "to": "pack/Chroniques-RP-0.9.1.mrpack"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Chroniques-RP-Launcher-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Chroniques RP",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  }
+}

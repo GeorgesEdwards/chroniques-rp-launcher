@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
+    <title>Chroniques RP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="mist mist-one"></div>
+    <div class="mist mist-two"></div>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true"><span class="crown">♛</span></div>
+        <div>
+          <p class="eyebrow">LA COURONNE VOUS APPELLE</p>
+          <h1>Chroniques <span>RP</span></h1>
+        </div>
+        <div class="online-pill"><i></i> Serveur en ligne</div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker">SURVIE · ROYAUME · ROLEPLAY</p>
+          <h2>Entrez dans le Royaume.</h2>
+          <p class="lead">
+            Un seul launcher installe le jeu, synchronise tous les fichiers et vous conduit
+            directement aux portes du serveur.
+          </p>
+        </div>
+
+        <aside class="realm-card">
+          <p class="label">ROYAUME</p>
+          <strong>Chroniques RP</strong>
+          <div class="rule"></div>
+          <dl>
+            <div><dt>Version</dt><dd id="game-version">1.21.1</dd></div>
+            <div><dt>Moteur</dt><dd id="loader-version">NeoForge</dd></div>
+            <div><dt>Pack</dt><dd id="pack-version">0.9.1</dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="action-panel">
+        <div class="status-row">
+          <div class="status-icon" id="status-icon">✓</div>
+          <div>
+            <p class="status-title" id="status-title">Vérification en cours…</p>
+            <p class="status-detail" id="status-detail">Analyse de votre installation.</p>
+          </div>
+        </div>
+
+        <button id="primary-action" class="primary" disabled>
+          <span id="primary-label">PATIENTEZ</span>
+          <span class="arrow">→</span>
+        </button>
+
+        <div id="progress-wrap" class="progress-wrap" hidden>
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <p id="helper" class="helper"></p>
+        <p id="error" class="error" role="alert"></p>
+      </section>
+
+      <footer>
+        <span id="server-address">83.143.117.57:20192</span>
+        <button id="refresh" class="ghost">Actualiser</button>
+        <span id="launcher-version">Launcher 2.0.0</span>
+      </footer>
+    </main>
+    <script src="renderer.js"></script>
+  </body>
+</html>

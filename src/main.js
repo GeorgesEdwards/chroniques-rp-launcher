@@ -170,19 +170,42 @@ async function ensureGame() {
   }
 }
 
-function launchPrism(paths, args = []) {
-  const child = spawn(paths.executable, ['-d', paths.dataDir, ...args], {
-    detached: true,
-    stdio: 'ignore',
-  });
-  child.unref();
+function launchPrism(paths, args = [], revealWindow = false) {
+  if (revealWindow && mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+  try {
+    const child = spawn(paths.executable, ['-d', paths.dataDir, ...args], {
+      detached: true,
+      stdio: 'ignore',
+    });
+    child.unref();
+    return child;
+  } catch (error) {
+    if (revealWindow && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+    throw error;
+  }
+}
+
+function restoreMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
 }
 
 function watchForAccount(paths) {
   const deadline = Date.now() + (15 * 60 * 1000);
   const timer = setInterval(() => {
     sendState();
-    if (hasMinecraftAccount(paths.dataDir) || Date.now() >= deadline) clearInterval(timer);
+    if (hasMinecraftAccount(paths.dataDir)) {
+      clearInterval(timer);
+      restoreMainWindow();
+      return;
+    }
+    if (Date.now() >= deadline) clearInterval(timer);
   }, 2000);
 }
 
@@ -220,7 +243,7 @@ ipcMain.handle('launcher:setup-game', async () => {
   try {
     const paths = await ensureGame();
     if (!hasMinecraftAccount(paths.dataDir)) {
-      launchPrism(paths);
+      launchPrism(paths, [], true);
       watchForAccount(paths);
     }
     return { ok: true, needsAccount: !hasMinecraftAccount(paths.dataDir) };
@@ -234,7 +257,7 @@ ipcMain.handle('launcher:setup-game', async () => {
 ipcMain.handle('launcher:connect-account', async () => {
   try {
     const paths = await ensureRuntime();
-    launchPrism(paths);
+    launchPrism(paths, [], true);
     watchForAccount(paths);
     return { ok: true };
   } catch (error) {

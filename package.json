@@ -60,11 +60,11 @@
       "deleteAppDataOnUninstall": false
     },
     "appx": {
-      "applicationId": "ChroniquesRP",
-      "identityName": "ChroniquesRP.Launcher",
-      "publisher": "CN=Chroniques RP",
-      "publisherDisplayName": "Chroniques RP",
-      "displayName": "Chroniques RP",
+      "applicationId": "FiefsetSermentsLauncher",
+      "identityName": "AltesseGeorges.FiefsetSerments-Launcher",
+      "publisher": "CN=6D770A65-2280-4127-8075-E92658179269",
+      "publisherDisplayName": "Altesse Georges",
+      "displayName": "Fiefs et Serments - Launcher",
       "backgroundColor": "#07120f",
       "languages": [
         "fr-FR"
@@ -74,7 +74,7 @@
         "internetClient",
         "privateNetworkClientServer"
       ],
-      "artifactName": "Chroniques-RP-Store-${version}-${arch}.${ext}"
+      "artifactName": "Fiefs-et-Serments-Store-${version}-${arch}.${ext}"
     }
   },
   "dependencies": {

@@ -27,9 +27,9 @@ test('détecte un compte Minecraft sans lire de jeton', () => {
 });
 
 test('lit le pack Chroniques RP et ses dépendances', () => {
-  const pack = path.join(__dirname, '..', 'assets', 'Chroniques-RP-0.9.1.mrpack');
+  const pack = path.join(__dirname, '..', 'assets', 'Chroniques-RP-0.9.2.mrpack');
   const { index } = readMrpack(pack);
-  assert.equal(index.versionId, '0.9.1');
+  assert.equal(index.versionId, '0.9.2');
   assert.equal(index.dependencies.minecraft, '1.21.1');
   assert.equal(index.dependencies.neoforge, '21.1.268');
   assert.ok(index.files.length > 50);

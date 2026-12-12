@@ -41,7 +41,7 @@ Publier ensemble :
 
 - `Chroniques-RP-Launcher-Setup-2.0.0.exe`
 - `Chroniques-RP-Launcher-Setup-2.0.0.exe.blockmap`
-- `Chroniques-RP-0.9.1.mrpack`
+- `Chroniques-RP-0.9.2.mrpack`
 - `channel.json`
 
 ## Publication securisee et signature Windows

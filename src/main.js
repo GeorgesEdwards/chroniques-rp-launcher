@@ -65,6 +65,10 @@ function getAvailablePackPath(descriptor = getPackDescriptor()) {
 }
 
 function getLauncherUpdate() {
+  // Microsoft Store owns application updates for packaged builds. The modpack
+  // manifest remains active, but the launcher must not replace itself with an
+  // unsigned EXE after Microsoft has installed the Store package.
+  if (process.windowsStore) return null;
   if (!remoteManifest || compareVersions(remoteManifest.launcher.version, config.appVersion) <= 0) return null;
   return { available: true, version: remoteManifest.launcher.version };
 }
@@ -239,6 +243,7 @@ ipcMain.handle('launcher:connect-account', async () => {
 });
 
 ipcMain.handle('launcher:update-app', async () => {
+  if (process.windowsStore) return { ok: true };
   const update = getLauncherUpdate();
   if (!update || !remoteManifest) return { ok: true };
   try {

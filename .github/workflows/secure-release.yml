@@ -46,8 +46,9 @@ jobs:
         shell: pwsh
         run: |
           $package = Get-Content -Raw package.json | ConvertFrom-Json
-          if ("v$($package.version)" -ne "${{ inputs.tag }}") {
-            throw "Le tag ${{ inputs.tag }} ne correspond pas a package.json v$($package.version)."
+          $tag = "${{ inputs.tag }}"
+          if ($tag -notmatch '^pack-v\d+\.\d+\.\d+$' -and "v$($package.version)" -ne $tag) {
+            throw "Utilisez v$($package.version) pour le launcher ou pack-vX.Y.Z pour une mise a jour du pack seule."
           }
 
       - name: Construire l application non empaquetee

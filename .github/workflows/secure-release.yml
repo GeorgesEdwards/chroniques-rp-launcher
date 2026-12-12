@@ -20,6 +20,7 @@ permissions:
 jobs:
   build-sign-verify-publish:
     name: Construire, signer, verifier et publier
+    if: ${{ !startsWith(inputs.tag, 'pack-v') }}
     runs-on: windows-2025
     environment: production-signing
 
@@ -47,8 +48,8 @@ jobs:
         run: |
           $package = Get-Content -Raw package.json | ConvertFrom-Json
           $tag = "${{ inputs.tag }}"
-          if ($tag -notmatch '^pack-v\d+\.\d+\.\d+$' -and "v$($package.version)" -ne $tag) {
-            throw "Utilisez v$($package.version) pour le launcher ou pack-vX.Y.Z pour une mise a jour du pack seule."
+          if ("v$($package.version)" -ne $tag) {
+            throw "Le tag du launcher doit etre v$($package.version)."
           }
 
       - name: Construire l application non empaquetee
@@ -151,3 +152,87 @@ jobs:
             dist/channel.json
             dist/SHA256SUMS.txt
             dist/sbom.cdx.json
+
+  publish-pack-update:
+    name: Verifier et publier le pack sans reconstruire le launcher
+    if: ${{ startsWith(inputs.tag, 'pack-v') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer les sources
+        uses: actions/checkout@v5
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dependances verrouillees
+        run: npm ci
+
+      - name: Executer les tests
+        run: npm test
+
+      - name: Verifier le tag et preparer les fichiers
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.tag }}"
+          $packVersion = node -e "process.stdout.write(require('./src/config').packVersion)"
+          $packName = node -e "process.stdout.write(require('./src/config').packFileName)"
+          if ($tag -ne "pack-v$packVersion") {
+            throw "Le tag attendu pour ce pack est pack-v$packVersion."
+          }
+
+          $packPath = Join-Path $env:GITHUB_WORKSPACE ("assets/" + $packName)
+          if (-not (Test-Path -LiteralPath $packPath)) {
+            throw "Pack introuvable : $packPath"
+          }
+
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $launcherChannel = Invoke-RestMethod -Uri 'https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/download/v2.0.2/channel.json'
+          $packFile = Get-Item -LiteralPath $packPath
+          $packHash = (Get-FileHash -LiteralPath $packPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $packUrl = "https://github.com/${{ github.repository }}/releases/download/$tag/$packName"
+
+          $channel = [ordered]@{
+            schemaVersion = 1
+            generatedAt = (Get-Date).ToUniversalTime().ToString('o')
+            launcher = $launcherChannel.launcher
+            pack = [ordered]@{
+              version = $packVersion
+              fileName = $packName
+              url = $packUrl
+              sha256 = $packHash
+              size = $packFile.Length
+            }
+          }
+          $channel | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath dist/channel.json -Encoding utf8
+
+          $channelHash = (Get-FileHash -LiteralPath dist/channel.json -Algorithm SHA256).Hash.ToLowerInvariant()
+          @(
+            "$packHash  $packName"
+            "$channelHash  channel.json"
+          ) | Set-Content -LiteralPath dist/SHA256SUMS.txt -Encoding ascii
+
+          "PACK_PATH=$packPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Attester la provenance du pack
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: |
+            ${{ env.PACK_PATH }}
+            dist/channel.json
+            dist/SHA256SUMS.txt
+
+      - name: Publier la mise a jour du pack
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.title }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            ${{ env.PACK_PATH }}
+            dist/channel.json
+            dist/SHA256SUMS.txt

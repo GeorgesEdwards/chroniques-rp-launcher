@@ -32,8 +32,8 @@
     ],
     "extraResources": [
       {
-        "from": "assets/Chroniques-RP-1.1.3.mrpack",
-        "to": "pack/Chroniques-RP-1.1.3.mrpack"
+        "from": "assets/Chroniques-RP-1.1.4.mrpack",
+        "to": "pack/Chroniques-RP-1.1.4.mrpack"
       }
     ],
     "directories": {

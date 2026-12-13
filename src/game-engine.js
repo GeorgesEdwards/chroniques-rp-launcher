@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const https = require('node:https');
+const os = require('node:os');
 const path = require('node:path');
 const { pipeline } = require('node:stream/promises');
 const AdmZip = require('adm-zip');
@@ -165,7 +166,16 @@ async function extractRuntime(zipPath, runtimeDir) {
   await fsp.rename(temporary, runtimeDir);
 }
 
-function writeInstanceMetadata(instanceDir, index, memoryMb = 8192) {
+function recommendedMemoryMb(totalMemoryBytes = os.totalmem()) {
+  const totalMemoryMb = Math.floor(totalMemoryBytes / 1024 / 1024);
+  if (totalMemoryMb < 16 * 1024) return 6144;
+  if (totalMemoryMb < 24 * 1024) return 10240;
+  if (totalMemoryMb < 32 * 1024) return 12288;
+  if (totalMemoryMb < 48 * 1024) return 14336;
+  return 16384;
+}
+
+function writeInstanceMetadata(instanceDir, index, memoryMb = recommendedMemoryMb()) {
   const minecraft = index.dependencies?.minecraft;
   const neoforge = index.dependencies?.neoforge;
   if (!minecraft || !neoforge) throw new Error('Les versions Minecraft/NeoForge sont absentes du pack.');
@@ -270,6 +280,7 @@ module.exports = {
   matchesHash,
   readInstalledPackVersion,
   readMrpack,
+  recommendedMemoryMb,
   safeRelativePath,
   syncMrpack,
 };

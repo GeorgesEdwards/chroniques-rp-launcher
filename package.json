@@ -1,6 +1,6 @@
 {
   "name": "chroniques-rp-launcher",
-  "version": "2.0.1",
+  "version": "2.0.3",
   "description": "Launcher officiel du serveur Minecraft Chroniques RP",
   "main": "src/main.js",
   "author": "Chroniques RP",

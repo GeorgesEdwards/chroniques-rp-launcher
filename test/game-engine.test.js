@@ -9,8 +9,17 @@ const {
   getPrismPaths,
   hasMinecraftAccount,
   readMrpack,
+  recommendedMemoryMb,
   safeRelativePath,
 } = require('../src/game-engine');
+
+test('adapte la mémoire du jeu à la RAM disponible', () => {
+  const gib = 1024 * 1024 * 1024;
+  assert.equal(recommendedMemoryMb(12 * gib), 6144);
+  assert.equal(recommendedMemoryMb(16 * gib), 10240);
+  assert.equal(recommendedMemoryMb(32 * gib), 14336);
+  assert.equal(recommendedMemoryMb(64 * gib), 16384);
+});
 
 test('refuse les chemins qui peuvent sortir du dossier de jeu', () => {
   assert.throws(() => safeRelativePath('../secret.txt'), /interdit/);

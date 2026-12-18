@@ -3,15 +3,31 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const AdmZip = require('adm-zip');
+const config = require('../src/config');
 
 const {
   configurePrism,
   getPrismPaths,
   hasMinecraftAccount,
+  installOverrides,
   readMrpack,
   recommendedMemoryMb,
   safeRelativePath,
 } = require('../src/game-engine');
+
+test('installe les overrides dont les chemins ZIP utilisent des antislashs Windows', async () => {
+  const gameDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chroniques-overrides-'));
+  const archive = new AdmZip();
+  archive.addFile('overrides\\mods\\module-prive.jar', Buffer.from('module prive'));
+  const managedPaths = new Set();
+
+  await installOverrides(archive, gameDir, managedPaths);
+
+  const relative = path.join('mods', 'module-prive.jar');
+  assert.equal(fs.readFileSync(path.join(gameDir, relative), 'utf8'), 'module prive');
+  assert.equal(managedPaths.has(relative), true);
+});
 
 test('adapte la mémoire du jeu à la RAM disponible', () => {
   const gib = 1024 * 1024 * 1024;
@@ -42,6 +58,28 @@ test('lit le pack Chroniques RP et ses dépendances', () => {
   assert.equal(index.dependencies.minecraft, '1.21.1');
   assert.equal(index.dependencies.neoforge, '21.1.268');
   assert.ok(index.files.length > 50);
+});
+
+test('le pack courant reste compatible avec les launchers qui exigent des chemins ZIP POSIX', () => {
+  const pack = path.join(__dirname, '..', 'assets', config.packFileName);
+  const { archive, index } = readMrpack(pack);
+  const names = archive.getEntries().map((entry) => entry.entryName);
+
+  assert.equal(index.versionId, config.packVersion);
+  assert.equal(names.some((name) => name.includes('\\')), false);
+  for (const required of [
+    'overrides/mods/caleche-royale-1.6.1.jar',
+    'overrides/mods/Chateau_royal_props_1.23.2-external-caleche.jar',
+    'overrides/mods/chroniques_crown-1.1.3.jar',
+    'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
+    'overrides/mods/GestesDeLaCour-1.0.0.jar',
+    'overrides/mods/MaisonRoyale-1.10.0.jar',
+    'overrides/mods/manteau-royal-hermine-1.8.0.jar',
+    'overrides/mods/Pavillon-1.3.0.jar',
+    'overrides/mods/uniforme-roi-chef-armee-1.0.0.jar',
+  ]) {
+    assert.equal(names.includes(required), true, `${required} absent du pack courant`);
+  }
 });
 
 test('isole toutes les données du jeu dans le dossier du launcher', () => {

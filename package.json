@@ -16,7 +16,8 @@
     "dist:portable": "electron-builder --win portable",
     "release:manifest": "node scripts/create-release-manifest.js",
     "release:checksums": "node scripts/create-checksums.js",
-    "release:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RequireSignature"
+    "release:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-release.ps1 -RequireSignature",
+    "pack:normalize": "node scripts/normalize-mrpack.js"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -32,8 +33,8 @@
     ],
     "extraResources": [
       {
-        "from": "assets/Chroniques-RP-1.2.14.mrpack",
-        "to": "pack/Chroniques-RP-1.2.14.mrpack"
+        "from": "assets/Chroniques-RP-1.2.15.mrpack",
+        "to": "pack/Chroniques-RP-1.2.15.mrpack"
       }
     ],
     "directories": {

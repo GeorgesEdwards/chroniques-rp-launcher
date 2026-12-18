@@ -203,13 +203,17 @@ function writeInstanceMetadata(instanceDir, index, memoryMb = recommendedMemoryM
 async function installOverrides(archive, gameDir, managedPaths) {
   for (const entry of archive.getEntries()) {
     if (entry.isDirectory) continue;
-    const prefix = entry.entryName.startsWith('client-overrides/')
+    // ZIPs produced on Windows can contain backslashes even though the
+    // Modrinth format specifies forward slashes. Normalise both forms before
+    // detecting overrides so private/client files are not silently skipped.
+    const entryName = entry.entryName.replaceAll('\\', '/');
+    const prefix = entryName.startsWith('client-overrides/')
       ? 'client-overrides/'
-      : entry.entryName.startsWith('overrides/')
+      : entryName.startsWith('overrides/')
         ? 'overrides/'
         : null;
     if (!prefix) continue;
-    const rawRelative = entry.entryName.slice(prefix.length);
+    const rawRelative = entryName.slice(prefix.length);
     if (!rawRelative) continue;
     const relative = safeRelativePath(rawRelative);
     const destination = path.join(gameDir, relative);
@@ -277,6 +281,7 @@ module.exports = {
   extractRuntime,
   getPrismPaths,
   hasMinecraftAccount,
+  installOverrides,
   matchesHash,
   readInstalledPackVersion,
   readMrpack,

@@ -57,7 +57,7 @@ jobs:
           }
 
       - name: Construire l application non empaquetee
-        run: npm run dist:unpacked
+        run: npm run dist:unpacked -- --publish never
 
       - name: Se connecter a Azure avec OIDC
         if: ${{ !(inputs.community_206 && inputs.tag == 'v2.0.6') }}
@@ -91,7 +91,7 @@ jobs:
           }
 
       - name: Creer l installateur
-        run: npm run dist:signed-installer
+        run: npm run dist:signed-installer -- --publish never
 
       - name: Localiser l installateur
         shell: pwsh

@@ -1,5 +1,7 @@
 # Launcher Anno Craft
 
+[Télécharger pour Windows](https://georgesedwards.github.io/chroniques-rp-launcher/) · [Détails de la version 2.0.6 et empreintes](https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/tag/v2.0.6)
+
 Launcher Windows français pour le serveur `83.143.117.57:20192`.
 
 ## Parcours joueur
@@ -54,19 +56,20 @@ npm.cmd test
 npm.cmd run dist
 ```
 
-## Préparer une publication
+## Vérifier localement les fichiers de publication
 
 ```powershell
-$env:CHRONIQUES_RELEASE_BASE_URL = "https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/download/v2.0.0"
+$version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+$env:CHRONIQUES_RELEASE_BASE_URL = "https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/download/v$version"
 npm.cmd run release:manifest
+npm.cmd run release:checksums
+./scripts/verify-release.ps1
 ```
 
-Publier ensemble :
-
-- `Chroniques-RP-Launcher-Setup-2.0.0.exe`
-- `Chroniques-RP-Launcher-Setup-2.0.0.exe.blockmap`
-- `Chroniques-RP-0.9.2.mrpack`
-- `channel.json`
+Le canal `releases/latest/download/channel.json` indique les versions du launcher
+et du modpack. Les publications du pack seul conservent les informations de
+l’installateur déjà publié. Vérifiez également les deux liens de la page
+`index.html` après la publication d’un nouvel installateur.
 
 ## Publication securisee et signature Windows
 
@@ -87,9 +90,10 @@ Le compte Azure doit utiliser un profil **Public Trust** et l'identite OIDC doit
 avoir le role **Artifact Signing Certificate Profile Signer**. Aucun certificat
 ni secret de signature ne doit etre ajoute aux sources.
 
-Pour une publication `2.0.1`, mettez a jour `package.json` et `src/config.js`,
-puis lancez le workflow avec le tag `v2.0.1`. Une version non signee ou dont les
-empreintes ne correspondent pas est automatiquement refusee.
+Pour une publication, mettez à jour `package.json`, `package-lock.json` et
+`src/config.js`, puis lancez le workflow avec le tag correspondant.
+La version communautaire 2.0.6 bénéficie d’une exception pour la signature Windows.
+Elle conserve les contrôles d’intégrité et l’attestation de provenance GitHub.
 
 Voir [SECURITY.md](SECURITY.md) pour la procedure de verification joueur.
 

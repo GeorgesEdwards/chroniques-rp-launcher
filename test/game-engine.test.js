@@ -69,7 +69,9 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   assert.equal(names.some((name) => name.includes('\\')), false);
   for (const required of [
     'overrides/mods/caleche-royale-1.6.2.jar',
-    'overrides/mods/Chateau_royal_props_1.29.0-external.jar',
+    'overrides/mods/Chateau_royal_props_1.36.0-external.jar',
+    'overrides/config/worldedit/schematics/Domaine_royal_des_Orles.schem',
+    'overrides/config/worldedit/schematics/Orles_depuis_1.35.schem',
     'overrides/mods/Campagne-0.1.14.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_du_Peristyle.schem',
     'overrides/mods/couronne-saint-edouard-1.4.0.jar',
@@ -78,14 +80,14 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/chroniques_crown-1.1.3.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
-    'overrides/mods/MaisonRoyale-1.10.0.jar',
+    'overrides/mods/MaisonRoyale-1.13.0.jar',
     'overrides/mods/manteau-royal-hermine-1.8.0.jar',
-    'overrides/mods/Pavillon-1.3.0-palais129.jar',
+    'overrides/mods/Pavillon-1.3.0-palais136.jar',
     'overrides/mods/uniforme-roi-chef-armee-1.0.0.jar',
   ]) {
     assert.equal(names.includes(required), true, `${required} absent du pack courant`);
   }
-  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-']) {
+  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-']) {
     assert.equal(names.filter(name => name.startsWith('overrides/mods/' + prefix) && name.endsWith('.jar')).length, 1, prefix);
   }
 });

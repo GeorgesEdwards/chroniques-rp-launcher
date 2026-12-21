@@ -83,6 +83,29 @@ button:focus-visible { outline:2px solid white; outline-offset:2px }
 footer { justify-content:space-between; font-size:12px; color:#ebc8af; margin-top:10px }
 .ghost { background:none; color:var(--gold); padding:7px 12px }
 .ghost:hover { text-decoration:underline }
+.tools { display:flex; align-items:center }
+#memory-open::before { content:"⚙"; font:15px "Segoe UI Symbol",sans-serif; margin-right:6px; vertical-align:-1px }
+#memory-open { border-right:1px solid #efc77a59 }
+#memory-dialog { color-scheme:light; width:min(464px,90vw); max-height:94vh; padding:0;
+  color:#502619; background:url(grain.svg),radial-gradient(ellipse at center,#fff8e4,#f6dfb4 74%,#daac69);
+  border:2px solid #f3c878; outline:1px solid #aa7941; outline-offset:-8px; box-shadow:0 12px 64px #1f020dcc }
+#memory-dialog::backdrop { background:#220311bc; backdrop-filter:blur(5px) }
+#memory-form { padding:24px 40px 30px; text-align:center }
+#memory-dialog h2 { font:bold 27px/1.2 var(--serif); color:#701323; text-shadow:none; letter-spacing:-.02em; margin:4px 0 9px }
+#memory-info, #memory-machine { line-height:1.45; text-wrap:balance }
+.memory-choice, .memory-actions, .memory-bounds { display:flex; align-items:center; justify-content:center; gap:18px }
+.memory-choice { margin:18px 0 8px }
+#memory-value { font: bold 35px var(--serif); min-width:125px; color:#801320 }
+.memory-choice button { background:#fff0c8; border:1px solid #996937; width:36px; height:36px; border-radius:50%; font:22px/1 var(--serif); color:#771525 }
+#memory-dialog button:disabled { opacity:.5; cursor:default }
+#memory-range { display:block; margin:0; width:100%; accent-color:#911a2c; cursor:pointer }
+.memory-bounds { justify-content:space-between; color:#713921; font-size:12px; margin-top:3px }
+#memory-machine { margin-top:12px; font-size:13px }
+#memory-recommend, #memory-cancel { padding:6px; background:none; color:#771626; text-decoration:underline; text-underline-offset:3px }
+#memory-error { color:#8c1022; font-weight:600; overflow-wrap:anywhere }
+.memory-actions { margin-top:14px }
+#memory-save { min-height:46px; justify-content:center; min-width:180px; text-transform:uppercase; font-size:13px }
+#memory-dialog :focus-visible { outline:2px solid #771626; outline-offset:3px }
 @media (max-height:620px), (max-width:930px) {
   .shell { padding:31px 5.2vw 21px }
   .hero { padding-block:15px }

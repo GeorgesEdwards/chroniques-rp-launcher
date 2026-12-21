@@ -11,10 +11,88 @@ const progressBar = document.getElementById('progress-bar');
 
 let currentAction = null;
 let busy = false;
+let memory;
+const memoryButton = document.getElementById('memory-open');
+const dialog = document.getElementById('memory-dialog');
+const range = document.getElementById('memory-range');
+const minus = document.getElementById('memory-minus');
+const plus = document.getElementById('memory-plus');
+const recommended = document.getElementById('memory-recommend');
+const save = document.getElementById('memory-save');
+const cancel = document.getElementById('memory-cancel');
+const memoryError = document.getElementById('memory-error');
+
+function updateControls() {
+  primary.disabled = busy || !currentAction || (!memory?.confirmed && currentAction !== 'update-app');
+  memoryButton.disabled = busy;
+  memoryButton.textContent = memory?.confirmed ? `RAM · ${memory.gb} Go` : 'Régler la RAM';
+}
+
+function showValue(gb) {
+  range.value = gb;
+  const value = Number(range.value);
+  document.getElementById('memory-value').value = `${value} Go`;
+  range.setAttribute('aria-valuetext', `${value} Go`);
+  minus.disabled = value <= memory.min;
+  plus.disabled = value >= memory.max;
+  const remaining = memory.total - value;
+  document.getElementById('memory-machine').textContent = remaining < 4
+    ? `${memory.total} Go détectés. Avec 8 Go pour Minecraft, Windows risque de manquer de mémoire. Ferme les autres applications.`
+    : `${memory.total} Go détectés · ${remaining} Go hors du jeu`;
+}
+
+function openMemory() {
+  range.min = memory.min;
+  range.max = memory.max;
+  range.disabled = memory.min === memory.max;
+  document.getElementById('memory-min').textContent = `${memory.min} Go min.`;
+  document.getElementById('memory-max').textContent = `${memory.max} Go max.`;
+  recommended.textContent = `Utiliser la valeur conseillée (${memory.recommended} Go)`;
+  recommended.hidden = range.disabled;
+  memoryError.textContent = '';
+  cancel.hidden = !memory.confirmed;
+  showValue(memory.gb);
+  dialog.showModal();
+}
+
+async function loadMemory(edit = false) {
+  try {
+    memory = await window.chroniquesLauncher.memory();
+    if (edit || !memory.confirmed) openMemory();
+  } catch (error) {
+    errorBox.textContent = error.message;
+  }
+  updateControls();
+}
+
+memoryButton.addEventListener('click', () => loadMemory(true));
+range.addEventListener('input', () => showValue(range.value));
+minus.addEventListener('click', () => showValue(Number(range.value) - 1));
+plus.addEventListener('click', () => showValue(Number(range.value) + 1));
+recommended.addEventListener('click', () => showValue(memory.recommended));
+cancel.addEventListener('click', () => dialog.close());
+dialog.addEventListener('cancel', (event) => {
+  if (!memory.confirmed || save.disabled) event.preventDefault();
+});
+document.getElementById('memory-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (save.disabled) return;
+  save.disabled = cancel.disabled = true;
+  try {
+    memory = await window.chroniquesLauncher.saveMemory(Number(range.value));
+    dialog.close();
+    updateControls();
+    primary.focus();
+  } catch (error) {
+    memoryError.textContent = error.message;
+  } finally {
+    save.disabled = cancel.disabled = false;
+  }
+});
 
 function setBusy(value, label = 'PATIENTEZ') {
   busy = value;
-  primary.disabled = value;
+  updateControls();
   if (value) primaryLabel.textContent = label;
   if (!value) {
     progressWrap.hidden = true;
@@ -83,7 +161,7 @@ function render(state) {
       ? 'Un clic suffit pour vérifier, mettre à jour et lancer Anno Craft.'
       : `Mode hors ligne disponible${manifestError ? ` · ${manifestError}` : ''}`;
   }
-  primary.disabled = busy || !currentAction;
+  updateControls();
 }
 
 function renderProgress(progress) {
@@ -134,6 +212,7 @@ refreshButton.addEventListener('click', () => {
 });
 window.chroniquesLauncher.onState(render);
 window.chroniquesLauncher.onProgress(renderProgress);
+void loadMemory();
 window.chroniquesLauncher.getState().then(render).catch((error) => {
   errorBox.textContent = error.message;
 });

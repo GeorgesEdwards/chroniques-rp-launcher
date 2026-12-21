@@ -58,10 +58,34 @@
 
       <footer>
         <span id="server-address">83.143.117.57:20192</span>
-        <button id="refresh" class="ghost">Actualiser</button>
+        <div class="tools">
+          <button id="memory-open" class="ghost" aria-haspopup="dialog" disabled>Régler la RAM</button>
+          <button id="refresh" class="ghost">Actualiser</button>
+        </div>
         <span id="launcher-version">Launcher</span>
       </footer>
     </main>
+    <dialog id="memory-dialog" aria-labelledby="memory-title" aria-describedby="memory-info">
+      <form id="memory-form">
+        <img src="armes.svg" alt="" width="68" height="68" />
+        <h2 id="memory-title">Mémoire de Minecraft</h2>
+        <p id="memory-info">Choisis la quantité maximale de RAM que le jeu pourra utiliser sur ce PC.</p>
+        <div class="memory-choice">
+          <button type="button" id="memory-minus" aria-label="Retirer un Go">−</button>
+          <output for="memory-range" id="memory-value"></output>
+          <button type="button" id="memory-plus" aria-label="Ajouter un Go">+</button>
+        </div>
+        <input id="memory-range" type="range" step="1" autofocus aria-label="Mémoire allouée à Minecraft" />
+        <div class="memory-bounds"><span id="memory-min"></span><span id="memory-max"></span></div>
+        <p id="memory-machine"></p>
+        <button type="button" id="memory-recommend"></button>
+        <p id="memory-error" role="alert"></p>
+        <div class="memory-actions">
+          <button type="button" id="memory-cancel">Annuler</button>
+          <button type="submit" class="primary" id="memory-save">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
     <script src="renderer.js"></script>
   </body>
 </html>

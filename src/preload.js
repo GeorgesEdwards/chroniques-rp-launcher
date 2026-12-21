@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('chroniquesLauncher', {
   getState: () => ipcRenderer.invoke('launcher:get-state'),
+  memory: () => ipcRenderer.invoke('launcher:memory'),
+  saveMemory: (gb) => ipcRenderer.invoke('launcher:save-memory', gb),
   refresh: () => ipcRenderer.invoke('launcher:refresh'),
   setupGame: () => ipcRenderer.invoke('launcher:setup-game'),
   connectAccount: () => ipcRenderer.invoke('launcher:connect-account'),

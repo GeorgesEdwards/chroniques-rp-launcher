@@ -4,9 +4,18 @@ Launcher Windows français pour le serveur `83.143.117.57:20192`.
 
 ## Parcours joueur
 
-1. Installer Chroniques RP une seule fois.
-2. À la première ouverture, connecter le compte Microsoft qui possède Minecraft Java.
-3. Cliquer sur **Jouer maintenant**.
+1. Installer Anno Craft ou cliquer sur **Mettre à jour** dans le launcher existant.
+2. À la première ouverture de la version 2.0.6, choisir la RAM et cliquer sur **Enregistrer**.
+3. Si nécessaire, connecter le compte Microsoft qui possède Minecraft Java.
+4. Cliquer sur **Jouer maintenant**.
+
+Le bouton **RAM** de l’accueil permet de modifier ce choix pour le prochain lancement du jeu.
+Il règle le maximum de mémoire Java par pas de 1 Go, avec un minimum de 8 Go.
+Le plafond laisse environ 4 Go au système lorsque la machine le permet.
+Jusqu’à 12 Go de RAM détectés, seule la valeur de 8 Go est proposée.
+Le choix est enregistré dans le fichier local `game/memory.json` du launcher.
+Une ancienne allocation compatible est proposée à la première ouverture.
+La fenêtre revient si la valeur enregistrée devient invalide.
 
 Le launcher :
 

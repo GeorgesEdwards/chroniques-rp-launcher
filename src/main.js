@@ -17,6 +17,9 @@ const {
   extractRuntime,
   getPrismPaths,
   hasMinecraftAccount,
+  memoryState,
+  saveMemory,
+  applyMemory,
   readInstalledPackVersion,
   syncMrpack,
 } = require('./game-engine');
@@ -174,12 +177,16 @@ async function ensureRuntime() {
 async function ensureGame() {
   if (setupPromise) return setupPromise;
   setupPromise = (async () => {
+    const root = getRootDirectory();
+    const memory = memoryState(root);
+    if (!memory.confirmed) throw new Error('Choisissez la mémoire à allouer à Minecraft.');
     const paths = await ensureRuntime();
     const packPath = await ensurePack();
     const requiredVersion = getPackDescriptor().version;
     if (readInstalledPackVersion(paths.instanceDir) !== requiredVersion) {
-      await syncMrpack(packPath, getRootDirectory(), (progress) => sendProgress('pack', progress));
+      await syncMrpack(packPath, root, (progress) => sendProgress('pack', progress));
     }
+    applyMemory(root, memory.gb);
     return paths;
   })();
   try {
@@ -256,6 +263,12 @@ function createWindow() {
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
+
+ipcMain.handle('launcher:memory', () => memoryState(getRootDirectory()));
+ipcMain.handle('launcher:save-memory', (_event, gb) => {
+  if (setupPromise) throw new Error('Patientez jusqu’à la fin de la préparation.');
+  return saveMemory(getRootDirectory(), gb);
+});
 
 ipcMain.handle('launcher:get-state', async () => {
   if (!remoteManifest && !manifestPromise) await refreshManifest();

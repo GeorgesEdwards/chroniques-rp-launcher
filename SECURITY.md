@@ -19,7 +19,15 @@ Il effectue les controles suivants :
 - attestation GitHub de la provenance des artefacts ;
 - creation de la publication uniquement apres la reussite de tous les controles.
 
-## Verification manuelle sous Windows
+## Exception de publication pour la version 2.0.6
+
+La version communautaire Windows v2.0.6 est distribuee sans signature
+Authenticode. Windows peut indiquer un editeur inconnu. Cette exception
+necessite l'option explicite community_206 et le tag v2.0.6. Les tests,
+l'audit, les empreintes, le SBOM et l'attestation GitHub restent obligatoires.
+La signature Microsoft reste requise par defaut et pour les autres versions.
+
+## Verification manuelle sous Windows pour les versions signees
 
 Apres telechargement, ouvrez les proprietes de l'installateur puis l'onglet
 **Signatures numeriques**. La signature doit etre valide et l'editeur doit

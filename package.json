@@ -1,6 +1,6 @@
 {
   "name": "chroniques-rp-launcher",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "Launcher officiel du serveur Minecraft Anno Craft",
   "main": "src/main.js",
   "author": "Anno Craft",

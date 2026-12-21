@@ -31,7 +31,7 @@ test('installe les overrides dont les chemins ZIP utilisent des antislashs Windo
 
 test('adapte la mémoire du jeu à la RAM disponible', () => {
   const gib = 1024 * 1024 * 1024;
-  assert.equal(recommendedMemoryMb(12 * gib), 6144);
+  assert.equal(recommendedMemoryMb(12 * gib), 8192);
   assert.equal(recommendedMemoryMb(16 * gib), 10240);
   assert.equal(recommendedMemoryMb(32 * gib), 14336);
   assert.equal(recommendedMemoryMb(64 * gib), 16384);

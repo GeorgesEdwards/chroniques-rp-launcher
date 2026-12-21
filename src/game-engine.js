@@ -196,13 +196,81 @@ async function extractRuntime(zipPath, runtimeDir) {
   await fsp.rename(temporary, runtimeDir);
 }
 
-function recommendedMemoryMb(totalMemoryBytes = os.totalmem()) {
-  const totalMemoryMb = Math.floor(totalMemoryBytes / 1024 / 1024);
-  if (totalMemoryMb < 16 * 1024) return 6144;
-  if (totalMemoryMb < 24 * 1024) return 10240;
-  if (totalMemoryMb < 32 * 1024) return 12288;
-  if (totalMemoryMb < 48 * 1024) return 14336;
-  return 16384;
+const MEMORY_FILE = 'memory.json';
+
+function memoryLimits(totalMemoryBytes = os.totalmem()) {
+  const total = Math.round(totalMemoryBytes / 1024 ** 3);
+  const min = 8;
+  const max = Math.max(min, total - 4);
+  const recommended = total < 16 ? min : total < 24 ? 10 : total < 32 ? 12 : total < 48 ? 14 : 16;
+  return { min, max, total, recommended };
+}
+
+function recommendedMemoryMb(totalMemoryBytes) {
+  return memoryLimits(totalMemoryBytes).recommended * 1024;
+}
+
+function validMemory(gb, { min, max }) {
+  return Number.isInteger(gb) && gb >= min && gb <= max;
+}
+
+function memoryState(root, totalMemoryBytes) {
+  const limits = memoryLimits(totalMemoryBytes);
+  let saved;
+  try {
+    saved = JSON.parse(fs.readFileSync(path.join(root, MEMORY_FILE), 'utf8'))?.gb;
+  } catch (error) {
+    if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
+  }
+  const confirmed = validMemory(saved, limits);
+  let gb = confirmed ? saved : limits.recommended;
+  // An existing Prism allocation is a suggestion, not a confirmed choice.
+  if (!confirmed) {
+    const cfg = path.join(getPrismPaths(root).instanceDir, 'instance.cfg');
+    if (fs.existsSync(cfg)) {
+      const current = fs.readFileSync(cfg, 'utf8').match(/^MaxMemAlloc=(\d+)\r?$/m);
+      const previous = Number(current?.[1]) / 1024;
+      if (validMemory(previous, limits)) gb = previous;
+    }
+  }
+  return { ...limits, confirmed, gb };
+}
+
+function atomicWrite(file, content) {
+  const temp = file + '.' + crypto.randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(temp, content, { flag: 'wx' });
+    fs.renameSync(temp, file);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
+}
+
+function applyMemory(root, gb) {
+  const file = path.join(getPrismPaths(root).instanceDir, 'instance.cfg');
+  if (!fs.existsSync(file)) return;
+  const original = fs.readFileSync(file, 'utf8');
+  const newline = original.includes('\r\n') ? '\r\n' : '\n';
+  const values = new Map([['OverrideMemory', 'true'], ['MaxMemAlloc', String(gb * 1024)]]);
+  const seen = new Set();
+  // MinMemAlloc is Java's startup heap. Keep it unless it exceeds the new cap.
+  const updated = original.replace(/^(OverrideMemory|MaxMemAlloc|MinMemAlloc)=([^\r\n]*)/gm, (_, key, value) => {
+    const next = key === 'MinMemAlloc' ? (Number(value) > gb * 1024 ? '1024' : value) : values.get(key);
+    seen.add(key);
+    return key + '=' + next;
+  });
+  const extra = [...values].filter(([key]) => !seen.has(key)).map(pair => pair.join('=')).join(newline);
+  const output = extra ? updated + (updated.endsWith('\n') ? '' : newline) + extra + newline : updated;
+  if (output !== original) atomicWrite(file, output);
+}
+
+function saveMemory(root, gb, totalMemoryBytes) {
+  const limits = memoryLimits(totalMemoryBytes);
+  if (!validMemory(gb, limits)) throw new Error(`Choisissez entre ${limits.min} et ${limits.max} Go.`);
+  fs.mkdirSync(root, { recursive: true });
+  applyMemory(root, gb);
+  atomicWrite(path.join(root, MEMORY_FILE), JSON.stringify({ gb }) + '\n');
+  return { ...limits, gb, confirmed: true };
 }
 
 function writeInstanceMetadata(instanceDir, index, memoryMb = recommendedMemoryMb()) {
@@ -272,7 +340,9 @@ async function syncMrpack(packPath, root, onProgress = () => {}) {
   const paths = getPrismPaths(root);
   const { archive, index } = readMrpack(packPath);
   await fsp.mkdir(paths.gameDir, { recursive: true });
-  writeInstanceMetadata(paths.instanceDir, index);
+  const memory = memoryState(root);
+  writeInstanceMetadata(paths.instanceDir, index, memory.gb * 1024);
+  if (memory.confirmed) applyMemory(root, memory.gb);
   const previousFile = path.join(paths.instanceDir, MANAGED_FILE);
   let previous = { paths: [] };
   try { previous = JSON.parse(await fsp.readFile(previousFile, 'utf8')); } catch {}
@@ -319,6 +389,9 @@ module.exports = {
   hasMinecraftAccount,
   installOverrides,
   matchesHash,
+  memoryState,
+  saveMemory,
+  applyMemory,
   readInstalledPackVersion,
   readMrpack,
   recommendedMemoryMb,

@@ -39,7 +39,11 @@ function render(state) {
   document.getElementById('pack-version').textContent = config.packVersion;
   document.getElementById('server-address').textContent = config.serverAddress;
   document.getElementById('launcher-version').textContent = `Launcher ${config.appVersion}`;
-  errorBox.textContent = '';
+  const server = document.getElementById('server-status');
+  server.textContent = state.serverReachable == null ? 'Vérification…'
+    : state.serverReachable ? 'Serveur joignable' : 'Serveur injoignable';
+  server.classList.toggle('live', Boolean(state.serverReachable));
+  if (busy) return;
 
   if (launcherUpdate?.available) {
     currentAction = 'update-app';
@@ -76,7 +80,7 @@ function render(state) {
     statusDetail.textContent = `Pack ${config.packVersion} synchronisé · connexion directe au serveur`;
     primaryLabel.textContent = 'JOUER MAINTENANT';
     helper.textContent = releaseOnline
-      ? 'Un clic : vérification, mise à jour et lancement direct de Chroniques RP.'
+      ? 'Un clic suffit pour vérifier, mettre à jour et lancer Anno Craft.'
       : `Mode hors ligne disponible${manifestError ? ` · ${manifestError}` : ''}`;
   }
   primary.disabled = busy || !currentAction;
@@ -124,7 +128,10 @@ primary.addEventListener('click', async () => {
   }
 });
 
-refreshButton.addEventListener('click', refresh);
+refreshButton.addEventListener('click', () => {
+  errorBox.textContent = '';
+  void refresh();
+});
 window.chroniquesLauncher.onState(render);
 window.chroniquesLauncher.onProgress(renderProgress);
 window.chroniquesLauncher.getState().then(render).catch((error) => {

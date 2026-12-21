@@ -4,47 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
-    <title>Chroniques RP</title>
+    <title>Anno Craft</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="mist mist-one"></div>
-    <div class="mist mist-two"></div>
     <main class="shell">
+      <span class="corners" aria-hidden="true"></span>
       <header class="topbar">
-        <div class="brand-mark" aria-hidden="true"><span class="crown">♛</span></div>
-        <div>
-          <p class="eyebrow">LA COURONNE VOUS APPELLE</p>
-          <h1>Chroniques <span>RP</span></h1>
-        </div>
-        <div class="online-pill"><i></i> Serveur en ligne</div>
+        <h1>Anno Craft</h1>
+        <span class="rule" aria-hidden="true"></span>
+        <p class="kicker">Survie · Royaume · Roleplay</p>
+        <div class="online-pill" id="server-status" role="status">Vérification…</div>
       </header>
 
       <section class="hero">
         <div class="hero-copy">
-          <p class="kicker">SURVIE · ROYAUME · ROLEPLAY</p>
-          <h2>Entrez dans le Royaume.</h2>
+          <p class="eyebrow">La Couronne vous appelle</p>
+          <h2>Entrez dans le <em>Royaume.</em></h2>
           <p class="lead">
             Un seul launcher installe le jeu, synchronise tous les fichiers et vous conduit
             directement aux portes du serveur.
           </p>
-        </div>
-
-        <aside class="realm-card">
-          <p class="label">ROYAUME</p>
-          <strong>Chroniques RP</strong>
-          <div class="rule"></div>
           <dl>
-            <div><dt>Version</dt><dd id="game-version">1.21.1</dd></div>
-            <div><dt>Moteur</dt><dd id="loader-version">NeoForge</dd></div>
-            <div><dt>Pack</dt><dd id="pack-version">0.9.3</dd></div>
+            <div><dt>Minecraft</dt><dd id="game-version">—</dd></div>
+            <div><dt>Moteur</dt><dd id="loader-version">—</dd></div>
+            <div><dt>Pack</dt><dd id="pack-version">—</dd></div>
           </dl>
-        </aside>
+        </div>
+        <div class="arms"><img src="armes.svg" alt="Blason d’Anno Craft aux trois fleurs de lys, surmonté de la couronne de Saint-Édouard" /></div>
       </section>
 
       <section class="action-panel">
-        <div class="status-row">
-          <div class="status-icon" id="status-icon">✓</div>
+        <div class="status-row" role="status">
+          <div class="status-icon" id="status-icon" aria-hidden="true">✓</div>
           <div>
             <p class="status-title" id="status-title">Vérification en cours…</p>
             <p class="status-detail" id="status-detail">Analyse de votre installation.</p>
@@ -53,7 +45,7 @@
 
         <button id="primary-action" class="primary" disabled>
           <span id="primary-label">PATIENTEZ</span>
-          <span class="arrow">→</span>
+          <span class="arrow" aria-hidden="true">→</span>
         </button>
 
         <div id="progress-wrap" class="progress-wrap" hidden>
@@ -67,7 +59,7 @@
       <footer>
         <span id="server-address">83.143.117.57:20192</span>
         <button id="refresh" class="ghost">Actualiser</button>
-        <span id="launcher-version">Launcher 2.0.0</span>
+        <span id="launcher-version">Launcher</span>
       </footer>
     </main>
     <script src="renderer.js"></script>

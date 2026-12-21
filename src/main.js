@@ -2,6 +2,12 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const net = require('node:net');
+
+// Keep the game, accounts and update cache across the display-name change.
+const dataDirectory = path.join(app.getPath('appData'), 'chroniques-rp-launcher');
+fs.mkdirSync(dataDirectory, { recursive: true });
+app.setPath('userData', dataDirectory);
 
 const config = require('./config');
 const { compareVersions } = require('./core');
@@ -22,6 +28,20 @@ let manifestError = null;
 let manifestPromise = null;
 let transfer = null;
 let setupPromise = null;
+let serverReachable = null;
+
+function checkServer() {
+  const [host, port] = config.serverAddress.split(':');
+  const socket = net.createConnection({ host, port: Number(port) });
+  const finish = (reachable) => {
+    socket.destroy();
+    serverReachable = reachable;
+    sendState();
+  };
+  socket.setTimeout(3500, () => finish(false));
+  socket.once('connect', () => finish(true));
+  socket.once('error', () => finish(false));
+}
 
 function getRootDirectory() {
   return path.join(app.getPath('userData'), 'game');
@@ -86,6 +106,7 @@ function getState() {
     packAvailable: Boolean(getAvailablePackPath(pack)) || Boolean(remoteManifest),
     launcherUpdate: getLauncherUpdate(),
     releaseOnline: Boolean(remoteManifest),
+    serverReachable,
     manifestError,
     transfer,
   };
@@ -216,8 +237,9 @@ function createWindow() {
     minWidth: 880,
     minHeight: 610,
     show: false,
-    backgroundColor: '#07120f',
-    title: 'Chroniques RP',
+    backgroundColor: '#400812',
+    icon: path.join(__dirname, 'ui', 'anno.ico'),
+    title: 'Anno Craft',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -229,6 +251,7 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'ui', 'index.html'));
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
+    checkServer();
     void refreshManifest();
   });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -297,6 +320,7 @@ ipcMain.handle('launcher:play', async () => {
 });
 
 ipcMain.handle('launcher:refresh', async () => {
+  checkServer();
   await refreshManifest(true);
   return getState();
 });

@@ -13,7 +13,7 @@ if (-not $PackMatch.Success) {
   throw 'Impossible de determiner le nom du modpack.'
 }
 
-$Installer = Join-Path $ProjectRoot "dist\Chroniques-RP-Launcher-Setup-$($Package.version).exe"
+$Installer = Join-Path $ProjectRoot "dist\Anno-Craft-Launcher-Setup-$($Package.version).exe"
 $Pack = Join-Path $ProjectRoot "assets\$($PackMatch.Groups[1].Value)"
 $ManifestPath = Join-Path $ProjectRoot 'dist\channel.json'
 $ChecksumsPath = Join-Path $ProjectRoot 'dist\SHA256SUMS.txt'

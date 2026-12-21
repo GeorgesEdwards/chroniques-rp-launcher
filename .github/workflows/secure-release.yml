@@ -68,17 +68,17 @@ jobs:
           endpoint: ${{ vars.AZURE_ARTIFACT_SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.AZURE_ARTIFACT_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ vars.AZURE_ARTIFACT_SIGNING_PROFILE }}
-          files: ${{ github.workspace }}\dist\win-unpacked\Chroniques RP.exe
+          files: ${{ github.workspace }}\dist\win-unpacked\Anno Craft.exe
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
-          description: Chroniques RP Launcher
+          description: Anno Craft Launcher
           description-url: https://georgesedwards.github.io/chroniques-rp-launcher/
 
       - name: Verifier la signature de l application
         shell: pwsh
         run: |
-          $signature = Get-AuthenticodeSignature -LiteralPath 'dist\win-unpacked\Chroniques RP.exe'
+          $signature = Get-AuthenticodeSignature -LiteralPath 'dist\win-unpacked\Anno Craft.exe'
           if ($signature.Status -ne 'Valid') {
             throw "Signature de l application invalide : $($signature.Status)"
           }
@@ -91,7 +91,7 @@ jobs:
         run: |
           $package = Get-Content -Raw package.json | ConvertFrom-Json
           $packName = node -e "process.stdout.write(require('./src/config').packFileName)"
-          $installer = Join-Path $env:GITHUB_WORKSPACE "dist\Chroniques-RP-Launcher-Setup-$($package.version).exe"
+          $installer = Join-Path $env:GITHUB_WORKSPACE "dist\Anno-Craft-Launcher-Setup-$($package.version).exe"
           $pack = Join-Path $env:GITHUB_WORKSPACE ("assets\" + $packName)
           if (-not (Test-Path -LiteralPath $installer)) {
             throw "Installateur attendu introuvable : $installer"
@@ -110,7 +110,7 @@ jobs:
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
-          description: Chroniques RP Launcher
+          description: Anno Craft Launcher
           description-url: https://georgesedwards.github.io/chroniques-rp-launcher/
 
       - name: Creer le manifeste de mise a jour
@@ -190,7 +190,7 @@ jobs:
           }
 
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $launcherChannel = Invoke-RestMethod -Uri 'https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/download/v2.0.2/channel.json'
+          $launcherChannel = Invoke-RestMethod -Uri 'https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/latest/download/channel.json'
           $packFile = Get-Item -LiteralPath $packPath
           $packHash = (Get-FileHash -LiteralPath $packPath -Algorithm SHA256).Hash.ToLowerInvariant()
           $packUrl = "https://github.com/${{ github.repository }}/releases/download/$tag/$packName"

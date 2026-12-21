@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400">
+ <title>Armoiries d’Anno Craft</title>
+ <defs>
+  <linearGradient id="gold" x2=".8" y2="1">
+   <stop stop-color="#fff5aa"/><stop offset=".18" stop-color="#d89636"/><stop offset=".38" stop-color="#ffec99"/><stop offset=".54" stop-color="#d59537"/><stop offset=".72" stop-color="#9d541d"/><stop offset=".9" stop-color="#f6ca68"/><stop offset="1" stop-color="#fff4af"/>
+  </linearGradient>
+  <linearGradient id="light"><stop stop-color="#ae671e"/><stop offset=".27" stop-color="#ffed9f"/><stop offset=".5" stop-color="#e6a543"/><stop offset=".82" stop-color="#fff0a2"/><stop offset="1" stop-color="#9c5319"/></linearGradient>
+  <radialGradient id="field" cx=".35" cy=".2" r=".86"><stop stop-color="#c62c37"/><stop offset=".6" stop-color="#8f0a20"/><stop offset="1" stop-color="#440714"/></radialGradient>
+  <radialGradient id="velvet"><stop stop-color="#ab425f"/><stop offset="1" stop-color="#440925"/></radialGradient>
+  <radialGradient id="ruby" cx=".3" cy=".3"><stop stop-color="#ffb5a2"/><stop offset=".45" stop-color="#d01224"/><stop offset="1" stop-color="#670416"/></radialGradient>
+  <path id="shield" d="M200 119Q249 141 308 132L302 234Q299 316 200 357Q101 316 98 234L92 132Q151 141 200 119Z"/>
+  <g id="lys" stroke="#794012" stroke-width="1.1" fill="url(#gold)" stroke-linejoin="round">
+   <path d="M0 -43C-9 -29 -16 -22 -11 -10Q-4 5 -4 13H4Q4 5 11 -10C16 -22 9 -29 0 -43ZM-3 15Q-4 28 -12 29L0 41L12 29Q4 28 3 15"/>
+   <path id="wing" d="M-5 14Q-8 -15 -25 -15C-44 -15 -42 10 -29 12C-38 -3 -12 -6 -11 14Q-13 22 -24 20Q-12 33 -5 14Z"/>
+   <use xlink:href="#wing" transform="scale(-1 1)"/>
+   <path d="M0 -39L0 11Q-2 0 -9 -13Q-13 -21 0 -39" fill="#fff3ac" stroke="none" opacity=".66"/>
+   <rect x="-16" y="10" width="32" height="7" rx="3" fill="url(#light)"/><path d="M-14 11H14" stroke="#fff4b1"/>
+  </g>
+  <path id="cross" fill="url(#gold)" stroke="#7e4318" d="M-5 -3L-9 -17Q0 -14 9 -17L5 -3L17 -8Q14 0 17 8L4 4L9 16H-9L-4 4L-17 8Q-14 0 -17 -8Z"/>
+  <g id="leaf" stroke="#6b3314" stroke-width=".8">
+   <path d="M0 0Q-16 -23 -2 -48Q11 -20 0 0" fill="url(#gold)"/><path d="M0 0L-2 -40" fill="none" stroke="#fff0a0"/>
+  </g>
+  <g id="branch">
+   <path d="M218 379Q3 319 54 150" fill="none" stroke="url(#light)" stroke-width="4"/>
+   <g transform="translate(218.0 379.0) rotate(-74.4)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(181.1 367.2) rotate(-69.9)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(148.6 353.6) rotate(-64.4)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(120.5 338.2) rotate(-57.8)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(96.8 321.0) rotate(-49.9)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(77.5 301.9) rotate(-40.7)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(62.6 281.1) rotate(-30.3)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(52.1 258.5) rotate(-19.5)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(46.0 234.1) rotate(-8.8)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(44.2 207.9) rotate(1.0)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+<g transform="translate(46.9 179.8) rotate(9.6)"><use xlink:href="#leaf" transform="rotate(-27)"/><use xlink:href="#leaf" transform="rotate(29) scale(.85)"/><circle cy="-12" r="3" fill="#ffd675"/></g>
+   <use xlink:href="#leaf" transform="translate(48 180) rotate(14)"/>
+  </g>
+  <g id="arch" fill="none">
+   <path d="M200 43Q128 12 135 90" stroke="#72360e" stroke-width="17"/>
+   <path d="M200 43Q128 12 135 90" stroke="url(#light)" stroke-width="14"/>
+   <path d="M200 42Q128 11 135 89" stroke="#fff1c5" stroke-width="5" stroke-dasharray=".1 7" stroke-linecap="round"/>
+  </g>
+  <g id="jewel"><circle r="7" fill="url(#gold)" stroke="#895016"/><circle r="4.6" fill="url(#ruby)"/><circle cx="-1" cy="-2" r="1" fill="#fff"/></g>
+ </defs>
+ <use xlink:href="#branch"/><use xlink:href="#branch" transform="translate(400) scale(-1 1)"/>
+ <use xlink:href="#shield" fill="url(#gold)" stroke="#531d0c" stroke-width="6"/>
+ <use xlink:href="#shield" fill="none" stroke="#ffdf8a" stroke-width="2"/>
+ <use xlink:href="#shield" transform="translate(16 19) scale(.92)" fill="url(#field)" stroke="#67250b" stroke-width="4"/>
+ <use xlink:href="#shield" transform="translate(23 28) scale(.885)" fill="none" stroke="#f6c575" stroke-width="1.4"/>
+ <use xlink:href="#shield" transform="translate(27 33) scale(.865)" fill="none" stroke="#ffda85" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="2"/>
+ <use xlink:href="#lys" transform="translate(157 201) scale(.91)"/><use xlink:href="#lys" transform="translate(243 201) scale(.91)"/><use xlink:href="#lys" transform="translate(200 276) scale(.96)"/>
+ <path d="M130 105Q112 32 183 54Q200 46 217 54Q288 32 270 105" fill="url(#velvet)"/>
+ <use xlink:href="#arch"/><use xlink:href="#arch" transform="translate(400) scale(-1 1)"/>
+ <path d="M200 36V95" stroke="url(#gold)" stroke-width="14"/><path d="M200 39V90" stroke="#fff4cf" stroke-width="6" stroke-dasharray=".1 7" stroke-linecap="round"/>
+ <use xlink:href="#cross" transform="translate(200 15) scale(.77)"/><circle cx="200" cy="33" r="10" fill="url(#gold)" stroke="#894716"/><path d="M190 33H210M200 24V32" stroke="#fff2b5" stroke-width="2"/>
+ <path d="M129 103Q167 86 200 93Q233 86 271 103L262 129Q200 109 138 129Z" fill="url(#light)" stroke="#753f17" stroke-width="3"/>
+ <use xlink:href="#lys" transform="translate(162 84) rotate(-8) scale(.51)"/><use xlink:href="#lys" transform="translate(238 84) rotate(8) scale(.51)"/>
+ <use xlink:href="#cross" transform="translate(128 89) rotate(-24) scale(.94)"/><use xlink:href="#cross" transform="translate(272 89) rotate(24) scale(.94)"/>
+ <use xlink:href="#cross" transform="translate(200 82) scale(1.2)"/><use xlink:href="#jewel" x="200" y="82"/>
+ <path d="M132 106Q200 86 268 106M137 125Q200 107 263 125" fill="none" stroke="#ffefae" stroke-width="3"/>
+ <path d="M139 130Q200 113 261 130" fill="none" stroke="#ffefc8" stroke-width="8" stroke-linecap="round"/>
+ <path d="M143 131Q200 114 257 131" fill="none" stroke="#49231e" stroke-width="4" stroke-dasharray="3 10"/>
+ <use xlink:href="#jewel" transform="translate(144 113) scale(1)"/><use xlink:href="#jewel" transform="translate(158 109.5) scale(0.6)"/><use xlink:href="#jewel" transform="translate(172 107) scale(1)"/><use xlink:href="#jewel" transform="translate(186 105.5) scale(0.6)"/><use xlink:href="#jewel" transform="translate(200 105) scale(1)"/><use xlink:href="#jewel" transform="translate(214 105.5) scale(0.6)"/><use xlink:href="#jewel" transform="translate(228 107) scale(1)"/><use xlink:href="#jewel" transform="translate(242 109.5) scale(0.6)"/><use xlink:href="#jewel" transform="translate(256 113) scale(1)"/>
+ <path d="M199 369Q150 380 123 362L131 378L119 387Q169 396 200 378Q231 396 281 387L269 378L277 362Q250 380 199 369" fill="url(#light)" stroke="#6a2c10" stroke-width="2"/>
+ <path d="M187 373L200 361L213 373L200 387Z" fill="url(#gold)"/><use xlink:href="#jewel" x="200" y="374"/>
+</svg>

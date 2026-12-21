@@ -31,7 +31,7 @@ const manifest = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   launcher: artifact(
-    path.join(root, 'dist', `Chroniques-RP-Launcher-Setup-${pkg.version}.exe`),
+    path.join(root, 'dist', `Anno-Craft-Launcher-Setup-${pkg.version}.exe`),
     pkg.version,
     launcherBaseUrl,
   ),

@@ -1,9 +1,9 @@
 module.exports = Object.freeze({
-  appVersion: '2.0.3',
+  appVersion: '2.0.4',
   packVersion: '1.2.18',
   packFileName: 'Chroniques-RP-1.2.18.mrpack',
   remoteManifestUrl: 'https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/latest/download/channel.json',
-  profileName: 'Chroniques RP',
+  profileName: 'Anno Craft',
   serverAddress: '83.143.117.57:20192',
   minecraftVersion: '1.21.1',
   loaderName: 'NeoForge 21.1.268',

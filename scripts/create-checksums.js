@@ -7,7 +7,7 @@ const pkg = require(path.join(root, 'package.json'));
 const config = require(path.join(root, 'src', 'config.js'));
 
 const files = [
-  path.join(root, 'dist', `Chroniques-RP-Launcher-Setup-${pkg.version}.exe`),
+  path.join(root, 'dist', `Anno-Craft-Launcher-Setup-${pkg.version}.exe`),
   path.join(root, 'assets', config.packFileName),
   path.join(root, 'dist', 'channel.json'),
 ];

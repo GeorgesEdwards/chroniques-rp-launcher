@@ -188,7 +188,7 @@ function writeInstanceMetadata(instanceDir, index, memoryMb = recommendedMemoryM
   };
   const instanceConfig = [
     'InstanceType=OneSix',
-    'name=Chroniques RP',
+    'name=Anno Craft',
     `MaxMemAlloc=${memoryMb}`,
     'MinMemAlloc=1024',
     'OverrideMemory=true',

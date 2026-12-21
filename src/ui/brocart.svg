@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="118" height="148" viewBox="0 0 118 148">
+ <defs>
+  <g id="motif" fill="#fcb45d">
+   <path d="M0-15Q-7-8-3-3L0 5Q0 3 3-3Q7-8 0-15M-2 5Q-4-7-10-4Q-16 0-9 4Q-10-3-4 5M2 5Q4-7 10-4Q16 0 9 4Q10-3 4 5M-6 6H6V8H-6ZM-1 9L-3 13L0 16L3 13L1 9"/>
+   <path id="scroll" d="M0-69Q0-54 21-45C65-25 23-10 23-25C23-34 34-30 30-25M0-37C-2-49 14-50 13-38C12-30 1-28 0-21M0-53Q25-52 20-30Q17-17 33-14C58-9 58-38 44-38Q36-38 39-30M0-20C36-50 17-11 38-9Q58-7 59 0" fill="none" stroke="#fcb45d" stroke-width="1.25"/>
+   <use xlink:href="#scroll" transform="scale(-1 1)"/><use xlink:href="#scroll" transform="scale(1 -1)"/><use xlink:href="#scroll" transform="scale(-1 -1)"/>
+  </g>
+ </defs>
+ <use xlink:href="#motif"/><use xlink:href="#motif" x="118"/><use xlink:href="#motif" y="148"/><use xlink:href="#motif" x="118" y="148"/><use xlink:href="#motif" x="59" y="74"/>
+</svg>

@@ -1,4 +1,4 @@
-# Launcher Chroniques RP
+# Launcher Anno Craft
 
 Launcher Windows français pour le serveur `83.143.117.57:20192`.
 
@@ -15,12 +15,27 @@ Le launcher :
 - installe son moteur de jeu isolé sans demander Modrinth ;
 - crée l'instance Minecraft 1.21.1 / NeoForge 21.1.268 ;
 - installe Java si le moteur de jeu le demande ;
-- synchronise les mods, configurations, textures et shaders ;
+- synchronise les mods, les règles communes, les textures et les shaders ;
 - lance le jeu puis rejoint directement Chroniques RP ;
 - ne demande, ne lit et ne stocke aucun mot de passe Microsoft.
 
 Le moteur embarqué est téléchargé depuis la publication officielle de
 [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher) et reste isolé dans les données de Chroniques RP.
+
+## Préférences des joueurs depuis la version 2.0.5
+
+Chaque installation garde sa langue, ses touches, ses packs actifs, son mode
+d’affichage, sa liste de serveurs et ses réglages de shaders. Le pack fournit
+les réglages par défaut uniquement si le fichier manque. Les options de la
+fenêtre et de mémoire de l’instance restent propres à chaque poste.
+
+Les fichiers de jeu partagés restent synchronisés, notamment les mods, les
+schématiques WorldEdit, `config/fallingtree.json` et
+`config/everycomp-hazardous.toml`. Pour déployer une nouvelle règle de jeu
+commune dans `config/`, la déclarer dans `isPlayerSetting` et ajouter un test.
+Les anciens packs graphiques sont conservés pour les joueurs qui les ont
+sélectionnés. Les fichiers d’options ne doivent pas être retirés du modpack
+pour migrer les anciens launchers, car ceux-ci supprimeraient les copies locales.
 
 ## Construire
 

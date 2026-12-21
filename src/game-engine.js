@@ -12,7 +12,7 @@ const MANAGED_FILE = '.chroniques-managed.json';
 
 function safeRelativePath(value) {
   const normalized = String(value || '').replaceAll('\\', '/');
-  if (!normalized || normalized.startsWith('/') || normalized.includes('\0')) {
+  if (!normalized || normalized.startsWith('/') || normalized.includes('\0') || normalized.includes(':')) {
     throw new Error(`Chemin de pack interdit : ${value}`);
   }
   const parts = normalized.split('/');
@@ -20,6 +20,33 @@ function safeRelativePath(value) {
     throw new Error(`Chemin de pack interdit : ${value}`);
   }
   return parts.join(path.sep);
+}
+
+// Pack defaults seed a new profile. Older launchers also listed these files
+// in MANAGED_FILE, so apply the same ownership rule when pruning old paths.
+function isPlayerSetting(relative) {
+  const name = relative.replaceAll('\\', '/').toLowerCase();
+  if (/^options[^/]*\.txt$/.test(name) || name === 'servers.dat') return true;
+  if (name.startsWith('shaderpacks/')) return !name.endsWith('.zip');
+  if (!name.startsWith('config/')) return false;
+  // Gameplay rules, block compatibility and building assets belong to the pack.
+  return name !== 'config/fallingtree.json'
+    && name !== 'config/everycomp-hazardous.toml'
+    && !name.startsWith('config/worldedit/schematics/');
+}
+
+function retainOnRemoval(relative) {
+  // A selected shader or resource pack can still be referenced by an older
+  // filename after the server adds a newer version.
+  return isPlayerSetting(relative) || /^(shaderpacks|resourcepacks)[/\\]/i.test(relative);
+}
+
+async function seedSettings(destination, write) {
+  try {
+    await write();
+  } catch (error) {
+    if (error.code !== 'EEXIST' || !(await fsp.stat(destination)).isFile()) throw error;
+  }
 }
 
 async function digestFile(filePath, algorithm) {
@@ -59,7 +86,7 @@ function requestStream(url, redirects = 0) {
   });
 }
 
-async function downloadPackFile(file, destination) {
+async function downloadPackFile(file, destination, seedOnly) {
   if (!Array.isArray(file.downloads) || !file.downloads.length) {
     throw new Error(`Aucune source disponible pour ${file.path}.`);
   }
@@ -72,8 +99,12 @@ async function downloadPackFile(file, destination) {
     if (!(await matchesHash(temporary, file.hashes))) {
       throw new Error(`Le contrôle d'intégrité a échoué pour ${file.path}.`);
     }
-    await fsp.rm(destination, { force: true });
-    await fsp.rename(temporary, destination);
+    if (seedOnly) {
+      await seedSettings(destination, () => fsp.copyFile(temporary, destination, fs.constants.COPYFILE_EXCL));
+    } else {
+      await fsp.rm(destination, { force: true });
+      await fsp.rename(temporary, destination);
+    }
   } catch (error) {
     await fsp.rm(temporary, { force: true });
     throw error;
@@ -118,12 +149,24 @@ function readInstalledPackVersion(instanceDir) {
   }
 }
 
+function addMissingDefaults(configPath, defaults) {
+  let content = '';
+  try {
+    content = fs.readFileSync(configPath, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  const existing = new Set(content.split(/\r?\n/).map(line => line.split('=', 1)[0].trim()));
+  const missing = defaults.filter(([key]) => !existing.has(key));
+  if (!missing.length) return;
+  const newline = content.includes('\r\n') ? '\r\n' : '\n';
+  const separator = content && !content.endsWith('\n') ? newline : '';
+  fs.appendFileSync(configPath, separator + missing.map(pair => pair.join('=')).join(newline) + newline);
+}
+
 function configurePrism(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true });
-  const configPath = path.join(dataDir, 'prismlauncher.cfg');
-  let lines = [];
-  try { lines = fs.readFileSync(configPath, 'utf8').split(/\r?\n/); } catch {}
-  const values = new Map([
+  addMissingDefaults(path.join(dataDir, 'prismlauncher.cfg'), [
     ['Language', 'fr_FR'],
     ['CloseAfterLaunch', 'true'],
     ['QuitAfterGameStop', 'true'],
@@ -135,19 +178,6 @@ function configurePrism(dataDir) {
     ['AutomaticJavaUpdate', 'true'],
     ['UserAskedAboutAutomaticJavaDownload', 'true'],
   ]);
-  const seen = new Set();
-  const updated = lines.filter(Boolean).map((line) => {
-    const equals = line.indexOf('=');
-    if (equals < 1) return line;
-    const key = line.slice(0, equals);
-    if (!values.has(key)) return line;
-    seen.add(key);
-    return `${key}=${values.get(key)}`;
-  });
-  for (const [key, value] of values) {
-    if (!seen.has(key)) updated.push(`${key}=${value}`);
-  }
-  fs.writeFileSync(configPath, `${updated.join('\n')}\n`, 'utf8');
 }
 
 async function extractRuntime(zipPath, runtimeDir) {
@@ -186,18 +216,17 @@ function writeInstanceMetadata(instanceDir, index, memoryMb = recommendedMemoryM
     ],
     formatVersion: 1,
   };
-  const instanceConfig = [
-    'InstanceType=OneSix',
-    'name=Anno Craft',
-    `MaxMemAlloc=${memoryMb}`,
-    'MinMemAlloc=1024',
-    'OverrideMemory=true',
-    'OverrideJavaLocation=false',
-    'iconKey=default',
-  ].join('\n');
   fs.mkdirSync(instanceDir, { recursive: true });
   fs.writeFileSync(path.join(instanceDir, 'mmc-pack.json'), `${JSON.stringify(mmcPack, null, 2)}\n`);
-  fs.writeFileSync(path.join(instanceDir, 'instance.cfg'), `${instanceConfig}\n`);
+  addMissingDefaults(path.join(instanceDir, 'instance.cfg'), [
+    ['InstanceType', 'OneSix'],
+    ['name', 'Anno Craft'],
+    ['MaxMemAlloc', memoryMb],
+    ['MinMemAlloc', '1024'],
+    ['OverrideMemory', 'true'],
+    ['OverrideJavaLocation', 'false'],
+    ['iconKey', 'default'],
+  ]);
 }
 
 async function installOverrides(archive, gameDir, managedPaths) {
@@ -218,8 +247,12 @@ async function installOverrides(archive, gameDir, managedPaths) {
     const relative = safeRelativePath(rawRelative);
     const destination = path.join(gameDir, relative);
     await fsp.mkdir(path.dirname(destination), { recursive: true });
-    await fsp.writeFile(destination, entry.getData());
-    managedPaths.add(relative);
+    if (isPlayerSetting(relative)) {
+      await seedSettings(destination, () => fsp.writeFile(destination, entry.getData(), { flag: 'wx' }));
+    } else {
+      await fsp.writeFile(destination, entry.getData());
+      managedPaths.add(relative);
+    }
   }
 }
 
@@ -250,8 +283,10 @@ async function syncMrpack(packPath, root, onProgress = () => {}) {
   await mapLimit(clientFiles, 4, async (file) => {
     const relative = safeRelativePath(file.path);
     const destination = path.join(paths.gameDir, relative);
-    managedPaths.add(relative);
-    if (!(await matchesHash(destination, file.hashes))) await downloadPackFile(file, destination);
+    const seedOnly = isPlayerSetting(relative);
+    if (!seedOnly) managedPaths.add(relative);
+    const present = seedOnly ? fs.existsSync(destination) : await matchesHash(destination, file.hashes);
+    if (!present) await downloadPackFile(file, destination, seedOnly);
     completed += 1;
     onProgress({
       phase: 'pack',
@@ -261,8 +296,9 @@ async function syncMrpack(packPath, root, onProgress = () => {}) {
   });
   await installOverrides(archive, paths.gameDir, managedPaths);
   for (const oldRelative of previous.paths || []) {
-    if (managedPaths.has(oldRelative)) continue;
-    await fsp.rm(path.join(paths.gameDir, safeRelativePath(oldRelative)), { force: true });
+    const relative = safeRelativePath(oldRelative);
+    if (managedPaths.has(relative) || retainOnRemoval(relative)) continue;
+    await fsp.rm(path.join(paths.gameDir, relative), { force: true });
   }
   const metadata = {
     version: index.versionId,

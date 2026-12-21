@@ -80,7 +80,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/chroniques_crown-1.1.3.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
-    'overrides/mods/MaisonRoyale-1.14.0.jar',
+    'overrides/mods/MaisonRoyale-1.14.0-anno1.jar',
     'overrides/mods/manteau-royal-hermine-1.8.0.jar',
     'overrides/mods/Pavillon-1.3.0-palais136-maison114.jar',
     'overrides/mods/uniforme-roi-chef-armee-1.0.0.jar',

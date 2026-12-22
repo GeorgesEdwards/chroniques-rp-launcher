@@ -80,7 +80,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/couronne-saint-edouard-1.4.0.jar',
     'overrides/mods/GrandConseil-0.9.0.jar',
     'overrides/mods/Menuiseries_du_palais-1.1.0.jar',
-    'overrides/mods/chroniques_crown-1.1.3.jar',
+    'overrides/mods/chroniques_crown-1.1.4.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
     'overrides/mods/MaisonRoyale-1.14.0-anno1.jar',
@@ -90,9 +90,18 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   ]) {
     assert.equal(names.includes(required), true, `${required} absent du pack courant`);
   }
-  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-', 'uniforme-roi-chef-armee-', 'RoyalAppearance-']) {
+  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-', 'uniforme-roi-chef-armee-', 'RoyalAppearance-', 'chroniques_crown-']) {
     assert.equal(names.filter(name => name.startsWith('overrides/mods/' + prefix) && name.endsWith('.jar')).length, 1, prefix);
   }
+});
+
+test('le pack conserve les armes Siegeworks et le filtre des machines Lightman', () => {
+  const { archive, index } = readMrpack(path.join(__dirname, '..', 'assets', config.packFileName));
+  assert.ok(index.files.some(file => file.path.startsWith('mods/siegeworks-')));
+  const entry = archive.getEntries().find(file => file.entryName.startsWith('overrides/mods/chroniques_crown-'));
+  const crown = new AdmZip(entry.getData());
+  assert.ok(crown.getEntry('fr/chroniquesrp/crown/LightmansMachinesRestriction.class'));
+  assert.equal(crown.getEntry('fr/chroniquesrp/crown/SiegeworksFirearmsRestriction.class'), null);
 });
 
 test('isole toutes les données du jeu dans le dossier du launcher', () => {

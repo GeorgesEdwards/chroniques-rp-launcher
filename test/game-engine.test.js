@@ -69,25 +69,28 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   assert.equal(names.some((name) => name.includes('\\')), false);
   for (const required of [
     'overrides/mods/caleche-royale-1.7.0.jar',
-    'overrides/mods/Chateau_royal_props_1.36.0-external.jar',
+    'overrides/mods/RoyalAppearance-1.3.0.jar',
+    'overrides/config/worldedit/schematics/Domaine_royal_des_Galeries.schem',
+    'overrides/config/worldedit/schematics/Galeries_depuis_1.36.schem',
+    'overrides/mods/Chateau_royal_props_1.37.0-external.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_des_Orles.schem',
     'overrides/config/worldedit/schematics/Orles_depuis_1.35.schem',
-    'overrides/mods/Campagne-0.1.16.jar',
+    'overrides/mods/Campagne-0.1.17.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_du_Peristyle.schem',
     'overrides/mods/couronne-saint-edouard-1.4.0.jar',
-    'overrides/mods/GrandConseil-0.8.0.jar',
+    'overrides/mods/GrandConseil-0.9.0.jar',
     'overrides/mods/Menuiseries_du_palais-1.1.0.jar',
     'overrides/mods/chroniques_crown-1.1.3.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
     'overrides/mods/MaisonRoyale-1.14.0-anno1.jar',
     'overrides/mods/manteau-royal-hermine-1.8.0.jar',
-    'overrides/mods/Pavillon-1.3.0-palais136-maison114.jar',
-    'overrides/mods/uniforme-roi-chef-armee-1.0.0.jar',
+    'overrides/mods/Pavillon-1.3.0-palais137-maison114.jar',
+    'overrides/mods/uniforme-roi-chef-armee-3.1.0.jar',
   ]) {
     assert.equal(names.includes(required), true, `${required} absent du pack courant`);
   }
-  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-']) {
+  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-', 'uniforme-roi-chef-armee-', 'RoyalAppearance-']) {
     assert.equal(names.filter(name => name.startsWith('overrides/mods/' + prefix) && name.endsWith('.jar')).length, 1, prefix);
   }
 });

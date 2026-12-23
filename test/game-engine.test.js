@@ -69,7 +69,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   assert.equal(names.some((name) => name.includes('\\')), false);
   for (const required of [
     'overrides/mods/caleche-royale-1.7.0.jar',
-    'overrides/mods/RoyalAppearance-1.12.1-Garde-Anno-Opti.jar',
+    'overrides/mods/RoyalAppearance-1.12.1-Garde-Anno-Parade.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_complet.schem',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_145.schem',

@@ -69,7 +69,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   assert.equal(names.some((name) => name.includes('\\')), false);
   for (const required of [
     'overrides/mods/caleche-royale-1.7.0-Anno-Depart.jar',
-    'overrides/mods/RoyalAppearance-1.12.1-Civils-V4-Anno-Parade3.jar',
+    'overrides/mods/RoyalAppearance-1.12.1-Civils-V4-Anno-Parade4.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_complet.schem',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_145.schem',
@@ -80,22 +80,23 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/Chateau_royal_props_1.51.0-external.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_des_Orles.schem',
     'overrides/config/worldedit/schematics/Orles_depuis_1.35.schem',
-    'overrides/mods/Campagne-0.1.18-annoF1.jar',
+    'overrides/mods/Campagne-0.1.18-annoF1-Convoi.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_du_Peristyle.schem',
     'overrides/mods/couronne-saint-edouard-1.4.0-annoF1.jar',
     'overrides/mods/GrandConseil-0.10.0-annoF1.jar',
     'overrides/mods/Menuiseries_du_palais-1.1.0.jar',
-    'overrides/mods/chroniques_crown-1.2.3.jar',
+    'overrides/mods/chroniques_crown-1.2.4.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
-    'overrides/mods/MaisonRoyale-1.14.0-annoF1.jar',
+    'overrides/mods/MaisonRoyale-1.14.0-annoF1-Entretien.jar',
+    'overrides/mods/Anno-Galeries-1.0.0.jar',
     'overrides/mods/manteau-royal-hermine-1.8.0.jar',
     'overrides/mods/Pavillon-1.3.0-palais151-maison114.jar',
     'overrides/mods/uniforme-roi-chef-armee-3.5.5.jar',
   ]) {
     assert.equal(names.includes(required), true, `${required} absent du pack courant`);
   }
-  for (const prefix of ['caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-', 'uniforme-roi-chef-armee-', 'RoyalAppearance-', 'IntimeRoyal-', 'chroniques_crown-']) {
+  for (const prefix of ['Anno-Galeries-', 'caleche-royale-', 'Chateau_royal_props_', 'Pavillon-', 'MaisonRoyale-', 'Campagne-', 'couronne-saint-edouard-', 'GrandConseil-', 'Menuiseries_du_palais-', 'uniforme-roi-chef-armee-', 'RoyalAppearance-', 'IntimeRoyal-', 'chroniques_crown-']) {
     assert.equal(names.filter(name => name.startsWith('overrides/mods/' + prefix) && name.endsWith('.jar')).length, 1, prefix);
   }
 });

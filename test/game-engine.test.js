@@ -68,8 +68,8 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   assert.equal(index.versionId, config.packVersion);
   assert.equal(names.some((name) => name.includes('\\')), false);
   for (const required of [
-    'overrides/mods/caleche-royale-1.7.0.jar',
-    'overrides/mods/RoyalAppearance-1.12.1-Civils-V4-Anno-Parade2.jar',
+    'overrides/mods/caleche-royale-1.7.0-Anno-Depart.jar',
+    'overrides/mods/RoyalAppearance-1.12.1-Civils-V4-Anno-Parade3.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_complet.schem',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_145.schem',
@@ -85,7 +85,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/couronne-saint-edouard-1.4.0-annoF1.jar',
     'overrides/mods/GrandConseil-0.10.0-annoF1.jar',
     'overrides/mods/Menuiseries_du_palais-1.1.0.jar',
-    'overrides/mods/chroniques_crown-1.2.2.jar',
+    'overrides/mods/chroniques_crown-1.2.3.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
     'overrides/mods/MaisonRoyale-1.14.0-annoF1.jar',

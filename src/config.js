@@ -1,7 +1,7 @@
 module.exports = Object.freeze({
   appVersion: '2.0.6',
-  packVersion: '1.2.46',
-  packFileName: 'Chroniques-RP-1.2.46.mrpack',
+  packVersion: '1.2.48',
+  packFileName: 'Chroniques-RP-1.2.48.mrpack',
   remoteManifestUrl: 'https://github.com/GeorgesEdwards/chroniques-rp-launcher/releases/latest/download/channel.json',
   profileName: 'Anno Craft',
   serverAddress: '83.143.117.57:20192',

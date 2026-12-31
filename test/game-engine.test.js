@@ -71,12 +71,12 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'client-overrides/mods/Anno-Conseil-1.0.0.jar',
     'client-overrides/mods/Anno-Imperial-1.0.0.jar',
     'overrides/mods/caleche-royale-1.7.0-Anno-Depart.jar',
-    'overrides/mods/RoyalAppearance-1.12.1-Hiver-V12-Anno.jar',
+    'overrides/mods/RoyalAppearance-1.12.1-Hiver-V18-Anno.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_complet.schem',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_145.schem',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_151.schem',
-    'overrides/mods/MaisonsDuRoyaume-1.1.0.jar',
+    'overrides/mods/MaisonsDuRoyaume-1.3.0.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_des_Galeries.schem',
     'overrides/config/worldedit/schematics/Galeries_depuis_1.36.schem',
     'overrides/mods/Chateau_royal_props_1.51.0-external.jar',
@@ -96,7 +96,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/Anno-Salon-1.0.0.jar',
     'overrides/mods/manteau-royal-hermine-1.8.0.jar',
     'overrides/mods/Pavillon-1.3.0-palais151-maison114.jar',
-    'overrides/mods/uniforme-roi-chef-armee-3.5.6.jar',
+    'overrides/mods/uniforme-roi-chef-armee-3.5.11.jar',
   ]) {
     assert.equal(names.includes(required), true, `${required} absent du pack courant`);
   }

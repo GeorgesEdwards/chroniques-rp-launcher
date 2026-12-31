@@ -70,7 +70,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   for (const required of [
     'client-overrides/mods/Anno-Conseil-1.0.0.jar',
     'client-overrides/mods/Anno-Imperial-1.0.0.jar',
-    'overrides/mods/caleche-royale-1.7.0-Anno-Chevaux182.jar',
+    'overrides/mods/caleche-royale-1.10.0-Anno.jar',
     'overrides/mods/RoyalAppearance-1.12.1-Hiver-V18-Anno.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_complet.schem',
@@ -82,7 +82,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/Chateau_royal_props_1.51.0-external.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_des_Orles.schem',
     'overrides/config/worldedit/schematics/Orles_depuis_1.35.schem',
-    'overrides/mods/Campagne-0.3.3-Charge.jar',
+    'overrides/mods/Campagne-0.3.6-Ravitaillement.jar',
     'overrides/config/worldedit/schematics/Domaine_royal_du_Peristyle.schem',
     'overrides/mods/couronne-saint-edouard-1.4.0-annoF1.jar',
     'overrides/mods/GrandConseil-0.12.0-annoF1-Reverence.jar',

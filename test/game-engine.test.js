@@ -89,7 +89,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
     'overrides/mods/chroniques_crown-1.2.4.jar',
     'overrides/mods/chroniques_royal_furniture-0.2.0.jar',
     'overrides/mods/GestesDeLaCour-1.0.0.jar',
-    'overrides/mods/MaisonRoyale-1.14.0-annoF1-Entretien.jar',
+    'overrides/mods/MaisonRoyale-1.14.0-annoF1-Rangs.jar',
     'overrides/mods/Anno-Galeries-1.0.0.jar',
     'overrides/mods/Anno-Concert-1.0.0.jar',
     'overrides/mods/Anno-Salon-1.0.0.jar',

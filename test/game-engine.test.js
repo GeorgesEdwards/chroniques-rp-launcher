@@ -68,6 +68,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   assert.equal(index.versionId, config.packVersion);
   assert.equal(names.some((name) => name.includes('\\')), false);
   for (const required of [
+    'client-overrides/mods/Anno-Imperial-1.0.0.jar',
     'overrides/mods/caleche-royale-1.7.0-Anno-Depart.jar',
     'overrides/mods/RoyalAppearance-1.12.1-Hiver-V12-Anno.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',

@@ -70,7 +70,7 @@ test('le pack courant reste compatible avec les launchers qui exigent des chemin
   for (const required of [
     'client-overrides/mods/Anno-Conseil-1.0.0.jar',
     'client-overrides/mods/Anno-Imperial-1.0.0.jar',
-    'overrides/mods/caleche-royale-1.7.0-Anno-Depart.jar',
+    'overrides/mods/caleche-royale-1.7.0-Anno-Chevaux182.jar',
     'overrides/mods/RoyalAppearance-1.12.1-Hiver-V18-Anno.jar',
     'overrides/mods/IntimeRoyal-0.7.0.jar',
     'overrides/config/worldedit/schematics/Domaine_du_Sacre_complet.schem',
